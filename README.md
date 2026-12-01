@@ -10,6 +10,8 @@ A small ComfyUI node pack: a sectioned prompt node with presets, a save-on-click
 |---|---|---|
 | **prompt** | prompt | Quality, three styles, a positive and a negative prompt in one node, with presets. One output per style, plus the negative. |
 | **pick style** | prompt | Passes on style 1, 2 or 3 by number. The styles not picked are never encoded. |
+| **drop tags** | prompt | Removes the listed tags from a prompt. Whole tags only; weights and letter case are ignored. |
+| **prompt per pass** | prompt | Quality, two styles and the prompts in, one output each for the first pass, hires, face, hands and negative. Each pass has a switch for dropping the listed tags. |
 | **save on click** | image | Nothing is written to disk until you press **Save** in the top bar. Saves numbered PNGs (`00001.png`, …). |
 | **inpaint crop** | inpaint | Cuts the masked area out with its surroundings and scales it to the model's working size. |
 | **inpaint stitch** | inpaint | Blends the redrawn cut back into the original picture with a soft edge. |

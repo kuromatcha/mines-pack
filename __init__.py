@@ -1,5 +1,6 @@
 """mine's pack: prompt sections, save on click, inpaint crop and stitch, and the nodes for the Mine's video workflows."""
 from .prompt import PromptSectionsCond, MinesPickStyle
+from .droptags import MinesDropTags, MinesPromptPasses
 from .save import NumberedPNGSaver
 from .video import MinesSVIProEndFrame, MinesH3FrameGuides
 from .color import MinesColorDriftFix, MinesKeepSourceColors
@@ -9,6 +10,8 @@ from .winfix import quiet_socket_reset
 NODE_CLASS_MAPPINGS = {
     "PromptSectionsCond": PromptSectionsCond,
     "MinesPickStyle": MinesPickStyle,
+    "MinesDropTags": MinesDropTags,
+    "MinesPromptPasses": MinesPromptPasses,
     "NumberedPNGSaver": NumberedPNGSaver,
     "MinesSVIProEndFrame": MinesSVIProEndFrame,
     "MinesH3FrameGuides": MinesH3FrameGuides,
@@ -20,6 +23,8 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "PromptSectionsCond": "prompt",
     "MinesPickStyle": "pick style",
+    "MinesDropTags": "drop tags",
+    "MinesPromptPasses": "prompt per pass",
     "NumberedPNGSaver": "save on click",
     "MinesSVIProEndFrame": "SVIPro end frame",
     "MinesH3FrameGuides": "H3 frame guides",
@@ -29,7 +34,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "MinesInpaintStitch": "inpaint stitch",
 }
 GROUPS = {
-    "prompt": ["PromptSectionsCond", "MinesPickStyle"],
+    "prompt": ["PromptSectionsCond", "MinesPickStyle", "MinesDropTags", "MinesPromptPasses"],
     "image": ["NumberedPNGSaver"],
     "inpaint": ["MinesInpaintCrop", "MinesInpaintStitch"],
     "video": ["MinesSVIProEndFrame", "MinesH3FrameGuides", "MinesColorDriftFix", "MinesKeepSourceColors"],

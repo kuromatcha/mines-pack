@@ -2,7 +2,7 @@
 
 All nodes are under **mine's pack** in the node menu.
 
-- [prompt](#prompt) · [pick style](#pick-style) · [save on click](#save-on-click)
+- [prompt](#prompt) · [pick style](#pick-style) · [drop tags](#drop-tags) · [prompt per pass](#prompt-per-pass) · [save on click](#save-on-click)
 - [inpaint crop](#inpaint-crop) · [inpaint stitch](#inpaint-stitch)
 - [SVIPro end frame](#svipro-end-frame) · [H3 frame guides](#h3-frame-guides) · [color drift fix](#color-drift-fix) · [keep source colors](#keep-source-colors)
 - [Extras](#extras)
@@ -48,6 +48,40 @@ Passes on one of the prompt node's styles.
 | `style_1`, `style_2`, `style_3` | Connect the prompt node's style outputs. |
 
 The styles that are not picked are not encoded. Picking a style that is not connected gives an error.
+
+## drop tags
+
+Removes tags from a prompt string.
+
+| Input | Notes |
+|---|---|
+| `text` | The prompt. |
+| `tags` | Tags to remove, separated by commas or new lines. Empty = the text is passed on unchanged. |
+
+- Whole tags only: `smile` does not remove `evil smile`.
+- Letter case is ignored. A weight on a single tag is ignored too: `censor` removes `(censor:1.2)`.
+- A tag inside a group such as `(a, b:1.2)` stays.
+
+## prompt per pass
+
+Encodes the prompt for the first pass, hires fix, face detailer and hand detailer, with a switch per pass for dropping tags.
+
+| Input | Notes |
+|---|---|
+| `clip` | The text encoder. |
+| `drop_tags` | Tags to remove from the positive prompt, as in [drop tags](#drop-tags). |
+| `drop_first_pass`, `drop_hires`, `drop_face`, `drop_hands` | On = that pass gets the positive prompt without those tags. |
+| `quality`, `style_1`, `style_2`, `prompt`, `negative_prompt` | The prompt fields. |
+| `hires_style`, `face_style`, `hand_style` | 1 or 2. The first pass always uses style 1. |
+
+| Output | Text that is encoded |
+|---|---|
+| `first pass`, `hires`, `face`, `hands` | quality, the pass's style, positive prompt |
+| `negative` | negative prompt |
+
+- Only the positive prompt is filtered, not quality, the styles or the negative prompt.
+- Passes with the same text share one encode.
+- The five outputs come from one node, so changing any input runs everything after it again.
 
 ## save on click
 
