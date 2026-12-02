@@ -128,3 +128,66 @@ class MinesPromptPasses:
                 encoded[text] = clip.encode_from_tokens_scheduled(clip.tokenize(text))
             results.append(encoded[text])
         return tuple(results)
+
+
+class MinesPromptPositive(MinesPromptPasses):
+    """The positive half of prompt per pass: the four positive passes, with the listed tags dropped from the ones switched on."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        required = dict(super().INPUT_TYPES()["required"])
+        del required["negative_prompt"]
+        return {"required": required}
+
+    RETURN_TYPES = ("CONDITIONING",) * 4
+    RETURN_NAMES = ("first pass", "hires", "face", "hands")
+
+    @classmethod
+    def build_texts(cls, drop_tags, drop_first_pass, drop_hires, drop_face, drop_hands, quality, style_1, style_2,
+                    prompt, hires_style, face_style, hand_style):
+        """The four positive texts, in output order."""
+        return super().build_texts(drop_tags, drop_first_pass, drop_hires, drop_face, drop_hands, quality, style_1,
+                                   style_2, prompt, "", hires_style, face_style, hand_style)[:4]
+
+
+class MinesPromptNegative:
+    """The negative half of prompt per pass: the negative prompt for each pass, with the listed tags dropped from the passes that are switched on."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        switch = ("BOOLEAN", {"default": False})
+        return {
+            "required": {
+                "clip": ("CLIP",),
+                "drop_tags": ("STRING", {"multiline": True, "placeholder": "tags to drop from the negative prompt, separated by commas", "default": ""}),
+                "drop_first_pass": switch,
+                "drop_hires": switch,
+                "drop_face": switch,
+                "drop_hands": switch,
+                "negative_prompt": ("STRING", {"multiline": True, "placeholder": "negative prompt", "default": ""}),
+            },
+        }
+
+    RETURN_TYPES = ("CONDITIONING",) * 4
+    RETURN_NAMES = ("first pass", "hires", "face", "hands")
+    FUNCTION = "encode"
+
+    @staticmethod
+    def build_texts(drop_tags, drop_first_pass, drop_hires, drop_face, drop_hands, negative_prompt):
+        """The four negative texts, in output order."""
+        filtered = MinesDropTags().drop(negative_prompt, drop_tags)[0]
+        clean = MinesPromptPasses._clean
+        return tuple(clean(filtered if drop else negative_prompt)
+                     for drop in (drop_first_pass, drop_hires, drop_face, drop_hands))
+
+    def encode(self, clip, **inputs):
+        if clip is None:
+            raise RuntimeError("clip input is None")
+        encoded = {}
+        results = []
+        for text in self.build_texts(**inputs):
+            # Identical passes share one encode.
+            if text not in encoded:
+                encoded[text] = clip.encode_from_tokens_scheduled(clip.tokenize(text))
+            results.append(encoded[text])
+        return tuple(results)
