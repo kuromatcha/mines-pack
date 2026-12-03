@@ -119,5 +119,33 @@ class SplitPromptTests(unittest.TestCase):
         droptags.MinesPromptNegative.build_texts(**{n: self.negative_inputs()[n] for n in names[1:]})
 
 
+class PassEncodeTests(unittest.TestCase):
+    """The per-pass node that replaces prompt per pass at queue time must encode the same texts."""
+    inputs = PromptPassesTests.inputs
+
+    def pass_text(self, style_number, drop, prompt=None):
+        i = self.inputs
+        return droptags.MinesPassEncode.build_text(i["quality"], i[f"style_{style_number}"],
+                                                   i["prompt"] if prompt is None else prompt, i["drop_tags"], drop)
+
+    def test_matches_prompt_per_pass(self):
+        i = self.inputs
+        combined = droptags.MinesPromptPasses.build_texts(**i)
+        styles = (1, i["hires_style"], i["face_style"], i["hand_style"])
+        drops = (i["drop_first_pass"], i["drop_hires"], i["drop_face"], i["drop_hands"])
+        self.assertEqual(tuple(self.pass_text(s, d) for s, d in zip(styles, drops)), combined[:4])
+        negative = droptags.MinesPassEncode.build_text("", "", i["negative_prompt"], "", False)
+        self.assertEqual(negative, combined[4])
+
+    def test_matches_negative_prompt(self):
+        texts = droptags.MinesPromptNegative.build_texts("bad", False, True, False, True, " a, bad, ")
+        each = tuple(droptags.MinesPassEncode.build_text("", "", " a, bad, ", "bad", d) for d in (False, True, False, True))
+        self.assertEqual(texts, each)
+
+    def test_inputs_match_the_signature(self):
+        names = list(droptags.MinesPassEncode.INPUT_TYPES()["required"])
+        self.assertEqual(names, ["clip", "quality", "style", "prompt", "drop_tags", "drop"])
+
+
 if __name__ == "__main__":
     unittest.main()

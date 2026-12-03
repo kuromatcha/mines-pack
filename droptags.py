@@ -191,3 +191,40 @@ class MinesPromptNegative:
                 encoded[text] = clip.encode_from_tokens_scheduled(clip.tokenize(text))
             results.append(encoded[text])
         return tuple(results)
+
+
+class MinesPassEncode:
+    """Encodes the text of one pass: quality, style and prompt, with the listed tags dropped when drop is on.
+
+    web/prompt_passes_split.js puts one of these in place of each used output of prompt per pass when a run is
+    queued, so a pass only depends on the fields it reads."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        text = ("STRING", {"multiline": True, "default": ""})
+        return {
+            "required": {
+                "clip": ("CLIP",),
+                "quality": text,
+                "style": text,
+                "prompt": text,
+                "drop_tags": text,
+                "drop": ("BOOLEAN", {"default": False}),
+            },
+        }
+
+    RETURN_TYPES = ("CONDITIONING",)
+    FUNCTION = "encode"
+
+    @staticmethod
+    def build_text(quality, style, prompt, drop_tags, drop):
+        if drop:
+            prompt = MinesDropTags().drop(prompt, drop_tags)[0]
+        clean = MinesPromptPasses._clean
+        return ", ".join(part for part in map(clean, (quality, style, prompt)) if part)
+
+    def encode(self, clip, **inputs):
+        if clip is None:
+            raise RuntimeError("clip input is None")
+        text = self.build_text(**inputs)
+        return (clip.encode_from_tokens_scheduled(clip.tokenize(text)),)

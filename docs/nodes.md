@@ -80,15 +80,15 @@ Encodes the prompt for the first pass, hires fix, face detailer and hand detaile
 | `negative` | negative prompt |
 
 - Only the positive prompt is filtered, not quality, the styles or the negative prompt.
-- Passes with the same text share one encode.
-- The five outputs come from one node, so changing any input runs everything after it again.
+- **Only the passes that changed run again.** When you queue, each used output is sent as its own *prompt for one pass* node with only the fields that pass reads. Editing style 2 therefore re-runs only the passes that use style 2. The saved workflow is unchanged. This does not apply when a style number (`hires_style`, `face_style`, `hand_style`) is fed by a link: the node is then sent as it is.
 
 ### prompt per pass (positive) and negative prompt
 
 The same node split in two, so the negative prompt can change without re-encoding the positive passes, and the other way round.
 
 - **prompt per pass (positive)**: every input of prompt per pass except `negative_prompt`. Outputs `first pass`, `hires`, `face`, `hands`.
-- **negative prompt**: `clip`, `drop_tags`, the four `drop_*` switches and `negative_prompt`. It has its own tag list, so the positive and negative prompts drop different tags. Outputs `first pass`, `hires`, `face`, `hands`; passes with the same text share one encode.
+- **negative prompt**: `clip`, `drop_tags`, the four `drop_*` switches and `negative_prompt`. It has its own tag list, so the positive and negative prompts drop different tags. Outputs `first pass`, `hires`, `face`, `hands`.
+- Both are split per pass when you queue, as above.
 - prompt per pass is kept for older workflows.
 
 ## save on click
