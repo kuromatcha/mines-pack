@@ -1,6 +1,6 @@
 # mines-pack
 
-A small ComfyUI node pack: a sectioned prompt node with presets, a save-on-click image saver, inpaint crop and stitch, and the video helpers used by the [mines-I2V](https://github.com/kuromatcha/mines-I2V) workflows. Shows as **mine's pack** in the node menu.
+A small ComfyUI node pack: a sectioned prompt node, a save-on-click image saver, inpaint crop and stitch, and the video helpers used by the [mines-I2V](https://github.com/kuromatcha/mines-I2V) workflows. Shows as **mine's pack** in the node menu.
 
 ![prompt and save on click nodes](assets/showcase.jpg)
 
@@ -8,7 +8,7 @@ A small ComfyUI node pack: a sectioned prompt node with presets, a save-on-click
 
 | Node | Group | What it does |
 |---|---|---|
-| **prompt** | prompt | Quality, three styles, a positive and a negative prompt in one node, with presets. One output per style, plus the negative. |
+| **prompt** | prompt | Quality, three styles, a positive and a negative prompt in one node. One output per style, plus the negative. |
 | **pick style** | prompt | Passes on style 1, 2 or 3 by number. The styles not picked are never encoded. |
 | **drop tags** | prompt | Removes the listed tags from a prompt. Whole tags only; weights and letter case are ignored. |
 | **prompt per pass** | prompt | Quality, two styles and the prompts in, one output each for the first pass, hires, face, hands and negative. Each pass has a switch for dropping the listed tags. |
@@ -34,4 +34,4 @@ Restart ComfyUI. No extra Python packages are needed. Full steps, updating and c
 ## Docs
 
 - [Setup](docs/setup.md): requirements, install, update, check that it works, remove
-- [Nodes](docs/nodes.md): every input and output, presets, how saving works, the measurements behind the color nodes
+- [Nodes](docs/nodes.md): every input and output, how saving works, the measurements behind the color nodes

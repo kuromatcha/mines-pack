@@ -48,4 +48,4 @@ Use the Python that ComfyUI runs on (for Comfy Desktop: `ComfyUI/.venv/Scripts/p
 
 ## Remove
 
-Delete the `mines-pack` folder from `ComfyUI/custom_nodes/` and restart ComfyUI. Prompt presets are stored in the browser (see [Nodes](nodes.md#presets)), so export them first if you want to keep them.
+Delete the `mines-pack` folder from `ComfyUI/custom_nodes/` and restart ComfyUI.

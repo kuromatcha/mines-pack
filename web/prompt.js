@@ -1,5 +1,4 @@
 import { app } from "../../scripts/app.js";
-import { mountTextPresets, PRESET_CSS, PRESET_HEIGHT, FOOTER_HEIGHT } from "./presets.js";
 import { splitPromptSections } from "./prompt_split.js";
 
 const LINE_HEIGHT = 20;
@@ -18,7 +17,7 @@ const OUTPUT_LABELS = ["style 1", "style 2", "style 3", "negative"];
 // The Vue renderer creates its own textareas instead of using widget.element.
 // Its grid uses an auto row for every textarea, which otherwise shares growth.
 // Children: 1-4 one-line fields, 5 positive prompt (grows), 6 negative prompt
-// (two lines), 7-8 preset rows, 9 import/export footer.
+// (two lines).
 const COMPACT = 48;
 const NEGATIVE = 64;
 const SEL = `.lg-node-widgets:has([node-type="PromptSectionsCond"])`;
@@ -26,13 +25,13 @@ const CHILD = `${SEL} > :is(.lg-node-widget, div:has(> .lg-node-widget))`;
 const VUE_LAYOUT = `
 ${SEL} {
   grid-template-columns: min-content minmax(0,0fr) minmax(80px,1fr) !important;
-  grid-template-rows: repeat(4,${COMPACT}px) minmax(80px,1fr) ${NEGATIVE}px ${PRESET_HEIGHT}px ${PRESET_HEIGHT}px ${FOOTER_HEIGHT}px !important;
+  grid-template-rows: repeat(4,${COMPACT}px) minmax(80px,1fr) ${NEGATIVE}px !important;
   flex: 1 1 0% !important;
-  min-height: ${4 * COMPACT + 80 + NEGATIVE + 2 * PRESET_HEIGHT + FOOTER_HEIGHT + 8 * 4}px;
+  min-height: ${4 * COMPACT + 80 + NEGATIVE + 5 * 4}px;
 }
 ${CHILD} { min-height: 0; grid-column: 1 / -1 !important; }
 ${CHILD}:nth-child(-n+6) [node-type="PromptSectionsCond"] { grid-column:2/-1 !important; min-width:0; }
-${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(row => `${CHILD}:nth-child(${row}) { grid-row:${row}; }`).join("\n")}
+${[1, 2, 3, 4, 5, 6].map(row => `${CHILD}:nth-child(${row}) { grid-row:${row}; }`).join("\n")}
 ${CHILD}:nth-child(-n+4) { height:${COMPACT}px; max-height:${COMPACT}px; }
 ${CHILD}:nth-child(-n+4) textarea {
   height:${COMPACT}px !important; min-height:${COMPACT}px !important; max-height:${COMPACT}px !important;
@@ -50,14 +49,17 @@ ${CHILD}:nth-child(6) textarea {
   box-sizing:border-box; padding-top:20px; padding-bottom:12px; line-height:16px;
   white-space:pre-wrap; overflow-x:hidden !important; overflow-y:auto !important; resize:none;
 }
-${CHILD}:nth-child(7), ${CHILD}:nth-child(8) {
-  grid-column:2/-1 !important; display:block; align-self:start;
-  height:${PRESET_HEIGHT}px !important; min-height:${PRESET_HEIGHT}px !important; max-height:${PRESET_HEIGHT}px !important;
+/* Newer frontends put the label in a 24px header above the textarea and give the box a minimum height. */
+${CHILD}:nth-child(-n+6) [data-part="widget-textarea"] { height:100%; min-height:0 !important; grid-column:1/-1 !important; }
+${CHILD}:nth-child(-n+6) [data-part="widget-textarea"] textarea {
+  height:auto !important; min-height:0 !important; max-height:none !important; padding-top:0;
 }
-${CHILD}:nth-child(9) {
-  grid-column:2/-1 !important; display:block;
-  height:${FOOTER_HEIGHT}px !important; min-height:${FOOTER_HEIGHT}px !important; max-height:${FOOTER_HEIGHT}px !important;
-}
+${CHILD}:nth-child(-n+4) [data-part="widget-textarea"] textarea { padding-bottom:6px; }
+${CHILD}:nth-child(6) [data-part="widget-textarea"] textarea { padding-bottom:8px; }
+/* Their rows carry inline heights: pin the fixed ones and let the positive prompt absorb the rest. */
+${CHILD}:nth-child(-n+4) { height:${COMPACT}px !important; }
+${CHILD}:nth-child(5) { flex:1 1 0% !important; height:auto !important; min-height:80px !important; }
+${CHILD}:nth-child(6) { height:${NEGATIVE}px !important; }
 `;
 
 /** Restore pre-v9 positional values by name, not by the new visual order. */
@@ -149,7 +151,7 @@ app.registerExtension({
   setup() {
     const style = document.createElement("style");
     style.id = "prompt-sections-layout";
-    style.textContent = VUE_LAYOUT + PRESET_CSS;
+    style.textContent = VUE_LAYOUT;
     document.head.appendChild(style);
 
     // Queue each output as its own text encode so editing one section only
@@ -169,7 +171,6 @@ app.registerExtension({
     if (node.comfyClass !== "PromptSectionsCond") return;
     node.properties = { ...node.properties, promptSectionsOrder: 2 };
     lockCompactFields(node);
-    const presets = mountTextPresets(node, () => node.graph?.change?.());
     const fitControls = () => {
       const minimum = node.computeSize();
       node.setSize([node.size[0], Math.max(node.size[1], minimum[1])]);
@@ -180,7 +181,6 @@ app.registerExtension({
         const result = previous?.apply(this, args);
         if (hook === "onConfigure") restoreLegacySectionValues(this, args[0]);
         lockCompactFields(this);
-        presets.refresh();
         if (hook === "onConfigure") fitControls();
         return result;
       };

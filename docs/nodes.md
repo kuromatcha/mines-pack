@@ -30,14 +30,6 @@ Empty fields and trailing commas are dropped, so there are no doubled commas.
 
 **Only what changed runs again.** When you queue, each used output is sent as its own text encode. Editing style 2 therefore re-runs only the samplers fed by style 2, and outputs that are not connected are not encoded at all. The saved workflow is unchanged. This does not apply when one of the text fields is fed by a link: the text is then only known at run time.
 
-### Presets
-
-The **Quality preset** and **Positive prompt preset** rows save, load, rename and delete texts for those two fields.
-
-- Presets are stored in the browser (local storage), not in the workflow and not on disk. Another browser or a cleared browser profile does not have them.
-- **Export** writes all presets to a JSON file. **Import** reads such a file; it is checked completely before anything is changed.
-- Limits: 1000 presets, names up to 100 characters.
-
 ## pick style
 
 Passes on one of the prompt node's styles.

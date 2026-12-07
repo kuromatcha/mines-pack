@@ -21,7 +21,15 @@ function fixTextHeights(node) {
   for (const [index, widget] of widgets.entries()) {
     const height = heightOf(widget);
     rows.push(height ? `${height}px` : widget.type === "customtext" ? "minmax(80px,1fr)" : "min-content");
-    if (!height) continue;
+    if (!height) {
+      // Newer frontends are a flex column with inline heights: let the free fields absorb all spare room.
+      if (widget.type === "customtext") {
+        css += `
+${SEL} > :nth-child(${index + 1}) { flex:1 1 0% !important; height:auto !important; min-height:80px !important; }
+${SEL} > :nth-child(${index + 1}) [data-part="widget-textarea"] { height:100%; min-height:0 !important; }`;
+      }
+      continue;
+    }
 
     // Legacy renderer.
     widget.options = widget.options || {};
@@ -30,12 +38,18 @@ function fixTextHeights(node) {
     const CHILD = `${SEL} > :nth-child(${index + 1})`;
     const oneLine = height === ONE_LINE;
     css += `
-${CHILD} { height:${height}px; min-height:0; max-height:${height}px; }
+${CHILD} { height:${height}px !important; min-height:0 !important; max-height:${height}px; }
 ${CHILD} textarea {
   height:${height}px !important; min-height:${height}px !important; max-height:${height}px !important;
   box-sizing:border-box; padding-top:20px; padding-bottom:${oneLine ? 8 : 12}px; line-height:16px; resize:none;
   white-space:${oneLine ? "pre" : "pre-wrap"}; overflow-x:hidden !important;
   overflow-y:${oneLine ? "hidden" : "auto"} !important;
+}
+/* Newer frontends put the label in a 24px header above the textarea and give the box a minimum height. */
+${CHILD} [data-part="widget-textarea"] { height:${height}px; min-height:0 !important; }
+${CHILD} [data-part="widget-textarea"] textarea {
+  height:auto !important; min-height:0 !important; max-height:none !important;
+  padding-top:0; padding-bottom:${oneLine ? 6 : 8}px;
 }`;
   }
   let style = styles.get(node.type);
