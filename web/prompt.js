@@ -20,7 +20,7 @@ const OUTPUT_LABELS = ["style 1", "style 2", "style 3", "negative"];
 // (two lines).
 const COMPACT = 48;
 const NEGATIVE = 64;
-const SEL = `.lg-node-widgets:has([node-type="PromptSectionsCond"])`;
+const SEL = `.lg-node-widgets:not([data-subgraph-io-panel] *):has([node-type="PromptSectionsCond"])`;
 const CHILD = `${SEL} > :is(.lg-node-widget, div:has(> .lg-node-widget))`;
 const VUE_LAYOUT = `
 ${SEL} {

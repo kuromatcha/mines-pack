@@ -14,8 +14,9 @@ function fixTextHeights(node) {
   const heightOf = widget => (widget.type === "customtext" ? HEIGHTS[widget.name] : undefined);
   if (!widgets.some(heightOf)) return;
 
-  // Vue renderer: one grid row per widget, in widget order.
-  const SEL = `.lg-node-widgets:has([node-type="${node.type}"])`;
+  // Vue renderer: one grid row per widget, in widget order. The input panel inside the subgraph is excluded: it
+  // renders each value as its own one-widget list, where these positional rules would hit every row.
+  const SEL = `.lg-node-widgets:not([data-subgraph-io-panel] *):has([node-type="${node.type}"])`;
   const rows = [];
   let css = "";
   for (const [index, widget] of widgets.entries()) {
