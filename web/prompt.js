@@ -93,6 +93,7 @@ function lockCompactFields(node) {
     node.outputs[index].label = label;
   }
   for (const widget of node.widgets || []) {
+    if (widget.name === "prompt") reserveNoHeightWhileLinked(widget);
     if (widget.type === "hidden" || widget.hidden) continue;
     if (widget.name === "prompt") {
       // Leave its height alone so its native layout absorbs extra height.
@@ -109,9 +110,11 @@ function lockCompactFields(node) {
     // Reserve the renderer's top/bottom margins outside the visible lines.
     const margin = widget.margin ?? widget.options.margin ?? 10;
     const layoutHeight = boxHeight + margin * 2;
-    widget.options.getMinHeight = () => layoutHeight;
-    widget.options.getMaxHeight = () => layoutHeight;
-    widget.options.getHeight = () => layoutHeight;
+    // A field fed by a link is hidden and drawn as one input row, so it reserves no box height.
+    const height = () => (widget.hidden ? 0 : layoutHeight);
+    widget.options.getMinHeight = height;
+    widget.options.getMaxHeight = height;
+    widget.options.getHeight = height;
 
     const textarea = findTextarea(widget);
     if (!textarea) continue;
@@ -138,6 +141,19 @@ function lockCompactFields(node) {
   for (const input of node.inputs || []) {
     const label = input.name === "prompt" ? PROMPT_LABEL : FIELDS[input.name]?.label;
     if (label) input.label = label;
+  }
+}
+
+/** The positive prompt has no fixed height. While a link feeds it, it is hidden and must not count as a box. */
+function reserveNoHeightWhileLinked(widget) {
+  widget.options = widget.options || {};
+  const keys = ["getMinHeight", "getMaxHeight", "getHeight"];
+  if (widget.hidden) {
+    for (const key of keys) widget.options[key] = () => 0;
+    widget.linkedNoHeight = true;
+  } else if (widget.linkedNoHeight) {
+    for (const key of keys) delete widget.options[key];
+    widget.linkedNoHeight = false;
   }
 }
 
@@ -181,7 +197,17 @@ app.registerExtension({
         const result = previous?.apply(this, args);
         if (hook === "onConfigure") restoreLegacySectionValues(this, args[0]);
         lockCompactFields(this);
-        if (hook === "onConfigure") fitControls();
+        if (hook === "onConfigure") {
+          fitControls();
+          // Links are restored after this hook, and only then are linked fields hidden. Fit again once they are,
+          // from the saved height, so a node whose text all comes through links is not left at its six-box height.
+          const savedHeight = args[0]?.size?.[1];
+          setTimeout(() => {
+            if (!this.graph || !(savedHeight > 0)) return;
+            lockCompactFields(this);
+            this.setSize([this.size[0], Math.max(savedHeight, this.computeSize()[1])]);
+          }, 0);
+        }
         return result;
       };
     }
